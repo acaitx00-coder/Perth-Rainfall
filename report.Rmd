@@ -1,0 +1,77 @@
+---
+title: "When should a Perth stormwater sampling team be on standby?"
+author: "Kacey Cheng"
+subtitle: "A rainfall screening study at Perth Airport, Western Australia | 1991–2025"
+output:
+  html_document:
+    self_contained: true
+    css: report.css
+---
+
+```{r setup,include=FALSE}
+knitr::opts_chunk$set(echo=FALSE,error=FALSE,fig.width=8,fig.height=4,dpi=130)
+source("analysis.R",local=TRUE)
+baseline_windows <- compare_windows(base,10,TRUE)
+recent_windows <- compare_windows(test,10,TRUE)
+validation_years <- subset(annual,year>=2021)
+```
+
+## Field planning decision
+
+If one three-month roster must be chosen for sampling rain after a dry spell, **July–September** captured the most qualifying days in the 1991–2020 record. It covered **92 of 195 days (47.2%)**. June–August covered **90 of 195 (46.2%)**. A two-day margin over 30 years gives little practical reason to move an established June roster solely on this evidence.
+
+Keeping the July start fixed, the roster covered **19 of 36 eligible days (52.8%)** in the following five years. A team aiming to observe a wider range of runoff conditions would need some standby capacity outside the three-month roster. At a particular drain, local rainfall, observed flow and safe access would determine whether a visit went ahead.
+
+## What qualifies as an opportunity?
+
+I screened for a gauge day with **at least 10 mm** of rain following **three consecutive days each below 1 mm**. These are study design choices. The daily total is known retrospectively, so this screen estimates historical opportunities. Operational alerts would need forecasts and local trigger checks. The gauge cannot establish when runoff began, how much entered a drain, or whether pollutants were flushed.
+
+Perth Airport (Bureau of Meteorology station 009021) is near 31.93° S, 115.98° E. I used daily precipitation from NOAA GHCN-Daily station ASN00009021. The fixed-width archive reports tenths of a millimetre. I converted units, decoded quality and measurement flags and built a calendar containing leap days. December 1990 supplies antecedent observations for early January 1991. The analysis retained **`r format(nrow(daily),big.mark=",")` daily values** with complete antecedent classification. I accepted unflagged quality records with blank or trace measurement flags and rejected negative or missing values. The script stops if any study date lacks usable data.
+
+## Choose a window on the historical record
+
+I scored all 12 recurring three-month windows, including windows crossing December. For each, the numerator was the number of eligible days inside the window and the denominator was the number across the entire period. Each eligible day counted once within a given window. I selected the start month using 1991–2020 alone. The three-month constraint represents a calendar roster, so windows may differ slightly in length.
+
+```{r windows,fig.cap="Figure 1. Percentage of qualifying baseline days inside each three-month window, labelled by start month. The two highest windows overlap in July and August."}
+par(mar=c(4,4,1,1))
+barplot(baseline_windows$share,names.arg=month.abb,las=1,border=NA,
+ col=ifelse(baseline_windows$start==primary$start,"#116A68","#A9C9C3"),
+ ylab="Qualifying days captured (%)",xlab="Starting month",ylim=c(0,55))
+```
+
+## Test the locked roster on later years
+
+```{r yearly,fig.cap="Figure 2. Eligible days by validation year. Dark segments fall inside the July–September roster."}
+par(mar=c(4,4,1,1))
+bars <- rbind(validation_years$captured,validation_years$eligible-validation_years$captured)
+barplot(bars,names.arg=validation_years$year,ylab="Qualifying days",las=1,
+ col=c("#116A68","#DCD8CA"),border=NA,ylim=c(0,12))
+legend("top",horiz=TRUE,bty="n",fill=c("#116A68","#DCD8CA"),legend=c("Inside roster","Outside roster"))
+```
+
+Annual results ranged from **1 of 4** days in 2024 to **6 of 8** in 2025. Each day moves the annual percentage substantially when counts are this small. The reported 52.8% pools eligible days across the five years. With 17 eligible days outside the roster, a fixed winter campaign alone would leave a substantial gap.
+
+## What changes when the field objective changes?
+
+```{r sensitivity}
+tab <- data.frame("Daily minimum (mm)"=evaluation$threshold,
+ "Three dry days required"=ifelse(evaluation$after_dry,"Yes","No"),
+ "Baseline-selected window"=evaluation$window,
+ "Baseline captured"=paste(evaluation$base_hits,evaluation$base_total,sep="/"),
+ "Holdout captured"=paste(evaluation$test_hits,evaluation$test_total,sep="/"),
+ check.names=FALSE)
+knitr::kable(tab,row.names=FALSE)
+```
+
+For the same 10 mm threshold, dropping the dry-spell requirement selected June–August and captured 77 of 122 wet days in validation. Requiring the dry spell changed both the denominator and the selected months. At 5 and 20 mm with the dry-spell rule, June–August again ranked first. July–September is a reasonable choice for the stated 10 mm objective, with limited evidence that it is a uniquely favourable season.
+
+## Implications for monitoring design
+
+For a pilot, retain the daily gauge screen as a planning variable. At the sampling outlet, log rainfall onset, discharge or visible flow, sample time, and missed visits with reasons. Those records would let the team test which gauge-defined opportunities actually yielded samples and whether missing events skew the water-quality record. A single gauge and daily totals provide limited evidence for drains far from the airport or short, localised showers. Five held-out years also limit precision about future staffing needs.
+
+## Data and reproducibility
+
+Menne et al. (2012), *Global Historical Climatology Network – Daily*, version 3, NOAA. Station-specific PRCP snapshot retrieved 26 November 2026. [Station archive](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/ASN00009021.dly) · [Format and quality flag definitions](https://www.ncei.noaa.gov/pub/data/ghcn/daily/readme.txt) · [Dataset DOI](https://doi.org/10.7289/V5D21VHZ) · [Bureau of Meteorology station metadata](https://www.bom.gov.au/climate/averages/tables/cw_009021_Info.shtml).
+
+The project includes the frozen input, base-R collection and analysis scripts, and four CSV audit tables. A fresh archive download may include later corrections.
+
