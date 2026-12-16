@@ -8,4 +8,4 @@ Run `source("analysis.R")` in base R from the project root to reproduce the four
 
 [NOAA station archive, ASN00009021](https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/ASN00009021.dly)
 
-https://acaitx00-coder.github.io/Perth-Rainfall/
+[Read the report](https://acaitx00-coder.github.io/Perth-Rainfall/)
